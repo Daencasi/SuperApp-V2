@@ -43,6 +43,14 @@ export function AppHistory({ appId, selectedExecutionId, onSelect }: AppHistoryP
     async function loadHistory() {
       setIsLoading(true);
 
+      if (!supabase) {
+        if (isMounted) {
+          setExecutions([]);
+          setIsLoading(false);
+        }
+        return;
+      }
+
       const { data } = await supabase
         .from("app_executions")
         .select("id, user_id, app_id, inputs, status, result, error_message, created_at, completed_at")

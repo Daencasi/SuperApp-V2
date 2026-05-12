@@ -3,32 +3,32 @@ export type Language = "es" | "en";
 export type FormFieldType = "textarea" | "text" | "select" | "toggle";
 
 export type FormFieldOption = {
-  label_es?: string;
-  label_en?: string;
-  value?: string;
+  label_es?: string | null;
+  label_en?: string | null;
+  value?: string | null;
 };
 
 export type FormFieldSchema = {
-  id?: string;
-  name?: string;
-  type?: FormFieldType;
-  label_es?: string;
-  label_en?: string;
-  placeholder_es?: string;
-  placeholder_en?: string;
-  options_es?: string[];
-  options_en?: string[];
-  options?: FormFieldOption[];
+  id?: string | null;
+  name?: string | null;
+  type?: FormFieldType | null;
+  label_es?: string | null;
+  label_en?: string | null;
+  placeholder_es?: string | null;
+  placeholder_en?: string | null;
+  options_es?: string[] | null;
+  options_en?: string[] | null;
+  options?: FormFieldOption[] | null;
   required?: boolean;
-  defaultValue?: string;
-  rows?: number;
+  defaultValue?: string | null;
+  rows?: number | null;
 };
 
 export type AutofillPreset = {
-  id?: string;
-  label_es?: string;
-  label_en?: string;
-  values?: Record<string, string | boolean | number | null>;
+  id?: string | null;
+  label_es?: string | null;
+  label_en?: string | null;
+  values?: Record<string, string | boolean | number | null> | null;
 };
 
 export type MicroApp = {

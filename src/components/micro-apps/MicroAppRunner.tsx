@@ -52,6 +52,14 @@ export function MicroAppRunner({ appSlug }: MicroAppRunnerProps) {
     });
 
     async function loadApp() {
+      if (!supabase) {
+        if (isMounted) {
+          setApp(null);
+          setIsLoading(false);
+        }
+        return;
+      }
+
       const { data, error } = await supabase
         .from("micro_apps")
         .select("id, slug, name_es, name_en, description_es, description_en, icon, form_schema, autofill_presets, prompt_template, created_at")

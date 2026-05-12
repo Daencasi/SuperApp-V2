@@ -38,7 +38,7 @@ function getInitialValues(schema: FormFieldSchema[]) {
   schema.forEach((field, index) => {
     const key = getFieldKey(field, index);
 
-    if (field.defaultValue !== undefined) {
+    if (field.defaultValue !== undefined && field.defaultValue !== null) {
       values[key] = field.defaultValue;
       return;
     }
@@ -108,8 +108,12 @@ export function DynamicForm({ schema, initialValues, isSubmitting, onSubmit }: D
           }
 
           if (field.type === "select") {
-            const spanishOptions = field.options_es ?? field.options?.map((option) => option.value ?? option.label_es ?? "") ?? [];
-            const englishOptions = field.options_en ?? field.options?.map((option) => option.label_en ?? option.value ?? option.label_es ?? "") ?? spanishOptions;
+            const spanishOptions =
+              field.options_es ?? field.options?.map((option) => option.value ?? option.label_es ?? "") ?? [];
+            const englishOptions =
+              field.options_en ??
+              field.options?.map((option) => option.label_en ?? option.value ?? option.label_es ?? "") ??
+              spanishOptions;
 
             return (
               <label key={key} className="space-y-2">

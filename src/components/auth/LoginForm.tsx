@@ -33,6 +33,10 @@ export function LoginForm() {
   }, [language, searchParams, toast]);
 
   useEffect(() => {
+    if (!supabase) {
+      return;
+    }
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -46,6 +50,17 @@ export function LoginForm() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!supabase) {
+      toast({
+        title:
+          language === "en"
+            ? "Authentication is not configured."
+            : "La autenticacion no esta configurada.",
+        type: "error",
+      });
+      return;
+    }
+
     setIsLoading(true);
 
     const formData = new FormData(event.currentTarget);

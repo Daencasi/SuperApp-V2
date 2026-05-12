@@ -17,6 +17,17 @@ export function WelcomePage({ firstName }: { firstName: string }) {
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   const handleSignOut = async () => {
+    if (!supabase) {
+      toast({
+        title:
+          language === "en"
+            ? "Authentication is not configured."
+            : "La autenticacion no esta configurada.",
+        type: "error",
+      });
+      return;
+    }
+
     setIsSigningOut(true);
     const { error } = await supabase.auth.signOut();
 

@@ -4,6 +4,11 @@ import { createClient } from "@/lib/supabase/server";
 
 export default async function HomePage() {
   const supabase = await createClient();
+
+  if (!supabase) {
+    redirect("/login?error=auth-not-configured");
+  }
+
   const {
     data: { user },
   } = await supabase.auth.getUser();

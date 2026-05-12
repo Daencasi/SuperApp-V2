@@ -67,6 +67,14 @@ export function AppWorkspace({ appId: _appId, currentExecutionId, onSelect }: Ap
     });
 
     async function loadExecution() {
+      if (!supabase) {
+        if (isMounted) {
+          setExecution(null);
+          setIsLoading(false);
+        }
+        return;
+      }
+
       const { data } = await supabase
         .from("app_executions")
         .select("id, user_id, app_id, inputs, status, result, error_message, created_at, completed_at, micro_apps(form_schema)")
@@ -80,6 +88,12 @@ export function AppWorkspace({ appId: _appId, currentExecutionId, onSelect }: Ap
     }
 
     void loadExecution();
+
+    if (!supabase) {
+      return () => {
+        isMounted = false;
+      };
+    }
 
     const channel = supabase
       .channel(`app-execution-${currentExecutionId}`)

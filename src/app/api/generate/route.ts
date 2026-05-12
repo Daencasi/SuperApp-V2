@@ -2,6 +2,7 @@ import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { after, NextResponse, type NextRequest } from "next/server";
 import { callGemini } from "@/lib/gemini";
 import { buildPrompt } from "@/lib/prompts";
+import { getSupabaseEnv, getSupabaseSecretKey } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
 type GenerateRequestBody = {
@@ -23,20 +24,27 @@ function isInputRecord(value: unknown): value is Record<string, string> {
 }
 
 function createAdminSupabase() {
-  return createAdminClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SECRET_KEY!,
-    {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-      },
+  const env = getSupabaseEnv();
+  const secretKey = getSupabaseSecretKey();
+
+  if (!env || !secretKey) {
+    return null;
+  }
+
+  return createAdminClient(env.url, secretKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
     },
-  );
+  });
 }
 
 async function processAppRequest(executionId: string, appSlug: string, inputs: Record<string, string>) {
   const supabase = createAdminSupabase();
+
+  if (!supabase) {
+    return;
+  }
 
   try {
     try {
@@ -103,6 +111,11 @@ export async function POST(request: NextRequest) {
     }
 
     const supabase = await createClient();
+
+    if (!supabase) {
+      return NextResponse.json({ error: "Supabase is not configured." }, { status: 503 });
+    }
+
     const {
       data: { user },
       error: userError,
@@ -146,6 +159,10 @@ export async function POST(request: NextRequest) {
       } catch {
         try {
           const adminSupabase = createAdminSupabase();
+          if (!adminSupabase) {
+            return;
+          }
+
           await adminSupabase
             .from("app_executions")
             .update({

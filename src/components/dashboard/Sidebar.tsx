@@ -17,6 +17,12 @@ type SidebarApp = {
   icon: string;
 };
 
+type SidebarAppRow = Partial<Record<keyof SidebarApp, string | null>>;
+
+function isSidebarApp(app: SidebarAppRow | null | undefined): app is SidebarApp {
+  return Boolean(app?.id && app.slug && app.name_es && app.name_en);
+}
+
 function DynamicIcon({ name }: { name: string }) {
   const icons = LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string }>>;
   const Icon = icons[name] ?? Sparkles;
@@ -34,6 +40,13 @@ export function Sidebar() {
     let isMounted = true;
 
     async function loadApps() {
+      if (!supabase) {
+        if (isMounted) {
+          setApps([]);
+        }
+        return;
+      }
+
       const { data, error } = await supabase
         .from("micro_apps")
         .select("id, slug, name_es, name_en, icon")
@@ -42,7 +55,7 @@ export function Sidebar() {
       console.log("[Sidebar] micro_apps", { data, error });
 
       if (isMounted) {
-        setApps((data ?? []) as SidebarApp[]);
+        setApps((data ?? []).filter(isSidebarApp).map((app) => ({ ...app, icon: app.icon || "Sparkles" })));
       }
     }
 

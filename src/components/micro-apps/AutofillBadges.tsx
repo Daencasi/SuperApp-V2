@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { AutofillPreset } from "@/types/micro-apps";
 
 type AutofillBadgesProps = {
-  presets: AutofillPreset[];
+  presets: AutofillPreset[] | null | undefined;
   onSelect: (values: Record<string, string>) => void;
 };
 
@@ -20,8 +20,9 @@ function normalizePresetValues(values: AutofillPreset["values"]) {
 export function AutofillBadges({ presets, onSelect }: AutofillBadgesProps) {
   const { language } = useTranslation();
   const [activeId, setActiveId] = useState<string | null>(null);
+  const safePresets = presets ?? [];
 
-  if (presets.length === 0) {
+  if (safePresets.length === 0) {
     return null;
   }
 
@@ -32,7 +33,7 @@ export function AutofillBadges({ presets, onSelect }: AutofillBadgesProps) {
         {language === "en" ? "Autofill" : "Autorrelleno"}
       </div>
       <div className="flex flex-wrap gap-2">
-        {presets.map((preset, index) => {
+        {safePresets.map((preset, index) => {
           const id = preset.id ?? `preset-${index}`;
           const label =
             language === "en"
